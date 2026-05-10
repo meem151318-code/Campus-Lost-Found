@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Campus Lost & Found</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="phone-frame">
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Splash Screen -->
+    <section id="splashScreen" class="splash-screen">
+      <div class="splash-logo">🎒</div>
+      <h1>CAMPUS<br>LOST & FOUND</h1>
+      <p>Find what’s lost. Return what’s found.</p>
+      <div class="loading-bar"><span></span></div>
+      <small>Scanning campus reports...</small>
+    </section>
+
+    <!-- Main App -->
+    <main id="app" class="app hidden">
+      <header class="top-header">
+        <div>
+          <p class="tiny-label">Student Utility App</p>
+          <h2 id="screenTitle">Dashboard</h2>
+        </div>
+        <button class="icon-btn" onclick="openAboutModal()">ⓘ</button>
+      </header>
+
+      <!-- Onboarding Screen -->
+      <section id="onboardingScreen" class="screen onboarding-screen">
+        <div class="onboarding-card">
+          <div class="onboarding-icon" id="onboardingIcon">🔎</div>
+          <h2 id="onboardingTitle">Lost Something?</h2>
+          <p id="onboardingText">Report your lost item with details, location, date, and contact information.</p>
+          <div class="slide-dots" id="slideDots"></div>
+
+          <div class="row gap">
+            <button class="ghost-btn" onclick="finishOnboarding()">Skip</button>
+            <button class="primary-btn" id="onboardingNextBtn" onclick="nextOnboarding()">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Home Screen -->
+      <section id="homeScreen" class="screen active">
+        <div class="hero-card glass">
+          <span class="glow-chip">Campus Support</span>
+          <h1>Welcome to<br><b>Campus Lost & Found</b></h1>
+          <p>Track lost and found items across campus in one organized mobile app.</p>
+
+          <div class="hero-actions">
+            <button class="primary-btn" onclick="openAddChoice()">+ Add Report</button>
+            <button class="secondary-btn" onclick="navigateToScreen('reports')">View Reports</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Total</span>
+            <b id="totalReports">0</b>
+          </div>
+          <div class="stat-card lost">
+            <span>Lost</span>
+            <b id="lostReports">0</b>
+          </div>
+          <div class="stat-card found">
+            <span>Found</span>
+            <b id="foundReports">0</b>
+          </div>
+          <div class="stat-card resolved">
+            <span>Resolved</span>
+            <b id="resolvedReports">0</b>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3>Recent Reports</h3>
+          <button onclick="navigateToScreen('reports')">See all</button>
+        </div>
+
+        <div id="recentReports" class="reports-list"></div>
+
+        <div class="tip-card glass">
+          <b>💡 Campus Tip</b>
+          <p>Always include exact location and contact details for faster recovery.</p>
+        </div>
+      </section>
+
+      <!-- Reports Screen -->
+      <section id="reportsScreen" class="screen">
+        <div class="search-panel glass">
+          <input id="searchInput" type="search" placeholder="Search item, location, category..." oninput="renderReports()" />
+
+          <div class="filter-row">
+            <button class="filter-chip active" onclick="setFilter('all', this)">All</button>
+            <button class="filter-chip" onclick="setFilter('lost', this)">Lost</button>
+            <button class="filter-chip" onclick="setFilter('found', this)">Found</button>
+            <button class="filter-chip" onclick="setFilter('resolved', this)">Resolved</button>
+            <button class="filter-chip" onclick="setFilter('unresolved', this)">Unresolved</button>
+          </div>
+
+          <div class="select-row">
+            <select id="categoryFilter" onchange="renderReports()">
+              <option value="all">All Categories</option>
+              <option>ID Card</option>
+              <option>Phone</option>
+              <option>Wallet</option>
+              <option>Bag</option>
+              <option>Book</option>
+              <option>Keys</option>
+              <option>Headphones</option>
+              <option>Calculator</option>
+              <option>Documents</option>
+              <option>Others</option>
+            </select>
+
+            <select id="sortSelect" onchange="renderReports()">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="az">A to Z</option>
+              <option value="lostFirst">Lost First</option>
+              <option value="foundFirst">Found First</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="reportsList" class="reports-list"></div>
+      </section>
+
+      <!-- Lost Form Screen -->
+      <section id="lostFormScreen" class="screen form-screen">
+        <form id="lostForm" class="glass app-form" onsubmit="submitLostReport(event)">
+          <h3>🚨 Report Lost Item</h3>
+
+          <div class="form-group">
+            <label>Item Name</label>
+            <input name="itemName" placeholder="Example: Student ID Card">
+          </div>
+
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category">
+              <option value="">Select category</option>
+              <option>ID Card</option>
+              <option>Phone</option>
+              <option>Wallet</option>
+              <option>Bag</option>
+              <option>Book</option>
+              <option>Keys</option>
+              <option>Headphones</option>
+              <option>Calculator</option>
+              <option>Documents</option>
+              <option>Others</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Last Seen Location</label>
+            <input name="location" placeholder="Example: Library">
+          </div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>Date Lost</label>
+              <input name="date" type="date">
+            </div>
+
+            <div class="form-group">
+              <label>Time Lost</label>
+              <input name="time" type="time">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Reporter Name</label>
+            <input name="personName" placeholder="Your name">
+          </div>
+
+          <div class="form-group">
+            <label>Contact Number / Email</label>
+            <input name="contact" placeholder="Phone or email">
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" placeholder="Write item color, brand, details..."></textarea>
+          </div>
+
+          <label class="switch-line">
+            <input type="checkbox" id="rewardCheck" onchange="toggleReward()"> Offer Reward
+          </label>
+
+          <div class="form-group hidden" id="rewardGroup">
+            <label>Reward Amount</label>
+            <input name="reward" placeholder="Example: 500 BDT">
+          </div>
+
+          <div class="row gap">
+            <button type="button" class="ghost-btn" onclick="clearForm('lostForm')">Clear</button>
+            <button type="submit" class="primary-btn">Submit Lost Report</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Found Form Screen -->
+      <section id="foundFormScreen" class="screen form-screen">
+        <form id="foundForm" class="glass app-form" onsubmit="submitFoundReport(event)">
+          <h3>✅ Report Found Item</h3>
+
+          <div class="form-group">
+            <label>Item Name</label>
+            <input name="itemName" placeholder="Example: Calculator">
+          </div>
+
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category">
+              <option value="">Select category</option>
+              <option>ID Card</option>
+              <option>Phone</option>
+              <option>Wallet</option>
+              <option>Bag</option>
+              <option>Book</option>
+              <option>Keys</option>
+              <option>Headphones</option>
+              <option>Calculator</option>
+              <option>Documents</option>
+              <option>Others</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Found Location</label>
+            <input name="location" placeholder="Example: Room 302">
+          </div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>Date Found</label>
+              <input name="date" type="date">
+            </div>
+
+            <div class="form-group">
+              <label>Time Found</label>
+              <input name="time" type="time">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Finder Name</label>
+            <input name="personName" placeholder="Your name">
+          </div>
+
+          <div class="form-group">
+            <label>Contact Number / Email</label>
+            <input name="contact" placeholder="Phone or email">
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" placeholder="Write item color, condition, details..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Handover Location</label>
+            <select name="handover">
+              <option>Security Office</option>
+              <option>Department Office</option>
+              <option>Library Desk</option>
+              <option>Student Help Desk</option>
+              <option>With Finder</option>
+            </select>
+          </div>
+
+          <div class="upload-demo">
+            📷 Image preview is available for demo. Permanent upload needs backend support.
+          </div>
+
+          <div class="row gap">
+            <button type="button" class="ghost-btn" onclick="clearForm('foundForm')">Clear</button>
+            <button type="submit" class="primary-btn">Submit Found Report</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Profile Screen -->
+      <section id="profileScreen" class="screen">
+        <div class="profile-card glass">
+          <div class="avatar">🎓</div>
+          <h2>Campus User</h2>
+          <p>Student</p>
+
+          <div class="profile-stats">
+            <span><b id="profileTotal">0</b>Total</span>
+            <span><b id="profileLost">0</b>Lost</span>
+            <span><b id="profileFound">0</b>Found</span>
+            <span><b id="profileResolved">0</b>Resolved</span>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Recent Activity</h3>
+        <div id="activityList" class="timeline"></div>
+      </section>
+
+      <!-- Settings Screen -->
+      <section id="settingsScreen" class="screen">
+        <div class="settings-card glass">
+          <h3>⚙️ App Settings</h3>
+
+          <label class="setting-row">
+            Dark Neon Theme
+            <input type="checkbox" id="themeToggle" checked onchange="toggleTheme()">
+          </label>
+
+          <label class="setting-row">
+            Sound Effects
+            <input type="checkbox" id="soundToggle" checked onchange="saveSettings(); showToast('Settings saved', 'success')">
+          </label>
+
+          <label class="setting-row">
+            Notification Reminder
+            <input type="checkbox" id="notificationToggle" checked onchange="saveSettings(); showToast('Settings saved', 'success')">
+          </label>
+
+          <button class="secondary-btn full" onclick="openAboutModal()">About App</button>
+          <button class="danger-btn full" onclick="resetAllReports()">Reset All Reports</button>
+          <button class="ghost-btn full" onclick="resetOnboarding()">Reset Onboarding</button>
+
+          <p class="version">Version 1.0.0</p>
+        </div>
+      </section>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-screen="home" onclick="navigateToScreen('home')">🏠<span>Home</span></button>
+        <button class="nav-btn" data-screen="reports" onclick="navigateToScreen('reports')">📋<span>Reports</span></button>
+        <button class="nav-btn add-btn" onclick="openAddChoice()">＋<span>Add</span></button>
+        <button class="nav-btn" data-screen="profile" onclick="navigateToScreen('profile')">👤<span>Profile</span></button>
+        <button class="nav-btn" data-screen="settings" onclick="navigateToScreen('settings')">⚙️<span>Settings</span></button>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="modal-overlay hidden" onclick="closeModal(event)">
+    <div id="modalContent" class="modal glass"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
